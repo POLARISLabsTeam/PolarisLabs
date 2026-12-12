@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="BioTrack Pro — Biomedical Waste Management System">
+  <title>BioTrack Pro — Biomedical Waste Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="login-glow glow-one"></div><div class="login-glow glow-two"></div>
+    <div class="login-card">
+      <div class="brand large-brand"><div class="brand-icon">♻</div><div><h1>BioTrack <span>PRO</span></h1><p>Biomedical Waste Management</p></div></div>
+      <div class="login-copy"><span class="eyebrow">Secure operations portal</span><h2>Welcome back</h2><p>Manage waste, bins, pickups, compliance and team activity from one place.</p></div>
+      <form id="loginForm">
+        <label for="username">Username</label><input id="username" type="text" placeholder="Enter your username" required autocomplete="username">
+        <label for="password">Password</label><input id="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+        <p class="muted">Your workspace opens automatically for the role assigned to your account.</p><p class="muted">Demo logins: admin / admin123 &middot; staff / staff123 &middot; sanitation / staff123</p>
+        <button class="primary-btn wide" type="submit">Sign in to BioTrack <span>→</span></button>
+      </form>
+      <div class="demo-box"><strong>Demo access</strong><span>admin / admin123</span><small>Django + MySQL backend — persistent server database.</small></div>
+    </div>
+  </section>
+
+  <section id="app" class="app hidden">
+    <header class="topbar">
+      <div class="brand"><button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Open menu">☰</button><div class="brand-icon">♻</div><div><h2>BioTrack <span>PRO</span></h2><small>Biomedical Waste Management</small></div></div>
+      <div class="top-actions">
+        <div class="live-indicator"><i></i> System online</div>
+        <button id="globalSearchBtn" class="search-trigger" title="Search">⌕ <span>Search</span><kbd>Ctrl K</kbd></button>
+        <button id="themeBtn" class="icon-btn" title="Toggle theme">☾</button>
+        <button id="notificationBtn" class="icon-btn notification-btn" title="Notifications">♢<b id="notificationCount">0</b></button>
+        <span id="currentRole" class="role-pill">Supervisor</span>
+        <button id="logoutBtn" class="outline-btn">Logout</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-label">WORKSPACE</div>
+        <button class="nav-btn active" data-page="dashboard"><span>⌂</span>Dashboard</button>
+        <button class="nav-btn" data-page="waste"><span>＋</span>Waste Entry</button>
+        <button class="nav-btn" data-page="bins"><span>▣</span>Bin Tracking</button>
+        <button class="nav-btn" data-page="requests"><span>↗</span>Collection Requests</button>
+        <button class="nav-btn" data-page="tasks"><span>✓</span>Tasks</button>
+        <div class="sidebar-label">MANAGEMENT</div>
+        <button class="nav-btn" data-page="reports"><span>▥</span>Analytics & Reports</button>
+        <button class="nav-btn supervisor-only" data-page="users"><span>♙</span>User Management</button>
+        <button class="nav-btn supervisor-only" data-page="audit"><span>◷</span>Audit Log</button>
+        <button class="nav-btn" data-page="settings"><span>⚙</span>Settings</button>
+        <div class="sidebar-footer"><div class="mini-status"><i></i><div><strong>All systems normal</strong><small>Last sync just now</small></div></div></div>
+      </aside>
+
+      <main class="content">
+        <div id="page-dashboard" class="page">
+          <div class="page-heading hero-heading"><div><span class="eyebrow">Operations overview</span><h1>Good morning, <span id="userGreeting">Admin</span> 👋</h1><p class="muted">Here’s what’s happening across your biomedical waste operations today.</p></div><div class="heading-actions"><button class="outline-btn" onclick="showPage('reports')">View analytics</button><button class="primary-btn" onclick="showPage('waste')">＋ Add waste</button></div></div>
+          <div class="kpi-grid">
+            <article class="kpi-card"><div class="kpi-icon teal">♻</div><div><span>Waste today</span><strong id="totalWaste">128.0 kg</strong><small id="wasteTrend" class="trend up">↑ 8.4% vs yesterday</small></div></article>
+            <article class="kpi-card"><div class="kpi-icon red">▣</div><div><span>Bins needing pickup</span><strong id="fullBins">4</strong><small class="trend down">Requires attention</small></div></article>
+            <article class="kpi-card"><div class="kpi-icon amber">↗</div><div><span>Pending requests</span><strong id="pendingRequests">6</strong><small class="trend neutral">Across departments</small></div></article>
+            <article class="kpi-card"><div class="kpi-icon blue">✓</div><div><span>Completed today</span><strong id="completedTasks">12</strong><small class="trend up">↑ 14% this week</small></div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel chart-panel wide-panel"><div class="panel-heading"><div><h2>Waste volume</h2><p class="muted">Daily collection trend</p></div><select id="chartRange" class="compact-select"><option value="7">Last 7 days</option><option value="14">Last 14 days</option></select></div><div class="chart-wrap"><div id="wasteChart" class="line-chart"></div></div></section>
+            <section class="panel"><div class="panel-heading"><div><h2>Category mix</h2><p class="muted">Today's distribution</p></div><button class="icon-btn" onclick="showPage('reports')">↗</button></div><div id="categoryDonut" class="donut-wrap"><div class="donut"><div><strong id="donutTotal">128</strong><span>kg total</span></div></div><div id="categoryLegend" class="legend"></div></div></section>
+          </div>
+
+          <div class="dashboard-grid second-row">
+            <section class="panel"><div class="panel-heading"><div><h2>Live alerts</h2><p class="muted">Items requiring attention</p></div><span id="alertCount" class="count-pill">0</span></div><div id="alertsList" class="alert-list"></div></section>
+            <section class="panel"><div class="panel-heading"><div><h2>Department performance</h2><p class="muted">Waste recorded today</p></div></div><div id="departmentBars" class="department-bars"></div></section>
+          </div>
+
+          <section class="panel"><div class="panel-heading"><div><h2>Recent activity</h2><p class="muted">Latest entries and workflow events</p></div><button class="text-btn" onclick="showPage('audit')">View audit log →</button></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Activity</th><th>Department</th><th>Details</th><th>Status</th></tr></thead><tbody id="activityTable"></tbody></table></div></section>
+        </div>
+
+        <div id="page-waste" class="page hidden">
+          <div class="page-heading"><div><span class="eyebrow">Data capture</span><h1>Waste Entry</h1><p class="muted">Record and track biomedical waste generation in real time.</p></div></div>
+          <section class="panel form-panel"><div class="panel-heading"><div><h2>New waste record</h2><p class="muted">All fields are stored locally for this demo.</p></div><span class="required-note">* Required</span></div><form id="wasteForm" class="form-grid">
+            <div><label for="department">Department *</label><select id="department" required><option>Laboratory</option><option>Ward A</option><option>Ward B</option><option>Operation Theatre</option><option>ICU</option><option>Pharmacy</option><option>Emergency</option></select></div>
+            <div><label for="wasteCategory">Waste category *</label><select id="wasteCategory" required><option>Yellow</option><option>Red</option><option>Blue</option><option>White</option></select></div>
+            <div><label for="quantity">Quantity (kg) *</label><input id="quantity" type="number" min="0.1" step="0.1" placeholder="0.0" required></div>
+            <div><label for="wasteDate">Date *</label><input id="wasteDate" type="date" required></div>
+            <div><label for="wasteTime">Time *</label><input id="wasteTime" type="time" required></div>
+            <div><label for="wasteBin">Bin ID</label><select id="wasteBin"><option>B-101</option><option>B-102</option><option>B-103</option><option>B-104</option><option>B-105</option><option>B-106</option></select></div>
+            <div class="full-width"><label for="wasteNotes">Notes</label><textarea id="wasteNotes" rows="3" placeholder="Optional notes, incident reference or handling details"></textarea></div>
+            <div class="full-width form-actions"><button class="primary-btn" type="submit">Save waste entry</button><button class="outline-btn" type="reset">Clear form</button></div>
+          </form></section>
+          <section class="panel"><div class="panel-heading"><div><h2>Waste register</h2><p class="muted">Search, filter and review recorded waste.</p></div><div class="table-tools"><input id="wasteSearch" class="table-search" placeholder="Search department or category…"><select id="wasteFilter"><option value="all">All categories</option><option>Yellow</option><option>Red</option><option>Blue</option><option>White</option></select></div></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Department</th><th>Category</th><th>Quantity</th><th>Date</th><th>Bin</th><th>Status</th></tr></thead><tbody id="wasteTable"></tbody></table></div></section>
+        </div>
+
+        <div id="page-bins" class="page hidden">
+          <div class="page-heading"><div><span class="eyebrow">Asset monitoring</span><h1>Bin Tracking</h1><p class="muted">Monitor fill levels and pickup readiness across your facility.</p></div><button class="primary-btn" onclick="showToast('QR scanner demo ready — enter a bin ID to track it.')">▣ Scan QR</button></div>
+          <section class="panel"><div class="scan-controls"><div><label for="binSearch">Find a bin</label><input id="binSearch" type="text" placeholder="Enter bin ID, e.g. B-104"></div><button class="primary-btn" onclick="searchBin()">Track bin</button></div><div id="binResult" class="bin-result"><strong>Quick tip:</strong> Search by bin ID or department.</div></section>
+          <div id="binGrid" class="bin-grid"></div>
+        </div>
+
+        <div id="page-requests" class="page hidden">
+          <div class="page-heading"><div><span class="eyebrow">Pickup workflow</span><h1>Collection Requests</h1><p class="muted">Create, prioritize and monitor pickup requests.</p></div><button class="primary-btn" onclick="openRequestForm()">＋ New request</button></div>
+          <section id="requestFormPanel" class="panel hidden"><div class="panel-heading"><h2>Create pickup request</h2><button class="icon-btn" onclick="closeRequestForm()">×</button></div><form id="requestForm" class="form-grid"><div><label for="requestDepartment">Department *</label><select id="requestDepartment"><option>Laboratory</option><option>Ward A</option><option>Ward B</option><option>Operation Theatre</option><option>ICU</option></select></div><div><label for="requestBin">Bin ID *</label><input id="requestBin" placeholder="B-104" required></div><div><label for="requestPriority">Priority</label><select id="requestPriority"><option>Normal</option><option>High</option><option>Urgent</option></select></div><div><label for="requestDate">Pickup date *</label><input id="requestDate" type="date" required></div><div class="full-width"><label for="requestNotes">Instructions</label><textarea id="requestNotes" rows="2" placeholder="Optional collection instructions"></textarea></div><div class="full-width form-actions"><button class="primary-btn" type="submit">Create request</button><button type="button" class="outline-btn" onclick="closeRequestForm()">Cancel</button></div></form></section>
+          <section class="panel"><div class="panel-heading"><div><h2>Request queue</h2><p class="muted">Prioritize and update pickup status.</p></div><select id="requestStatusFilter" class="compact-select"><option value="all">All statuses</option><option>Pending</option><option>Assigned</option><option>Collected</option></select></div><div class="table-wrap"><table><thead><tr><th>Request ID</th><th>Department</th><th>Bin</th><th>Priority</th><th>Pickup date</th><th>Status</th><th>Action</th></tr></thead><tbody id="requestTable"></tbody></table></div></section>
+        </div>
+
+        <div id="page-tasks" class="page hidden">
+          <div class="page-heading"><div><span class="eyebrow">Field operations</span><h1>Tasks</h1><p class="muted">Assign and complete today's collection tasks.</p></div><button class="primary-btn" onclick="createDemoTask()">＋ Add task</button></div><div id="taskGrid" class="task-grid"></div>
+        </div>
+
+        <div id="page-reports" class="page hidden">
+          <div class="page-heading"><div><span class="eyebrow">Insights & compliance</span><h1>Analytics & Reports</h1><p class="muted">Understand trends and export operational data.</p></div><div class="heading-actions"><button class="outline-btn" onclick="printReport()">⎙ Print</button><button class="primary-btn" onclick="downloadReport()">↓ Export CSV</button></div></div>
+          <div class="stats-grid report-stats"><div class="stat-card"><span>Total recorded</span><strong id="reportTotal">0 kg</strong><small>Current local dataset</small></div><div class="stat-card"><span>Average per entry</span><strong id="reportAverage">0 kg</strong><small>Recorded waste</small></div><div class="stat-card"><span>Collection rate</span><strong id="reportRate">0%</strong><small>Requests completed</small></div><div class="stat-card"><span>Compliance score</span><strong>96%</strong><small class="success-text">Demo indicator</small></div></div>
+          <section class="panel"><div class="panel-heading"><div><h2>Category analysis</h2><p class="muted">Quantity by waste category</p></div></div><div id="reportBars" class="report-bars"></div></section>
+          <section class="panel"><div class="panel-heading"><div><h2>Operational summary</h2><p class="muted">Key workflow indicators</p></div></div><div id="summaryGrid" class="summary-grid"></div></section>
+        </div>
+
+        <div id="page-users" class="page hidden supervisor-only-page">
+          <div class="page-heading"><div><span class="eyebrow">Access control</span><h1>User Management</h1><p class="muted">Manage operational roles and access status.</p></div><button class="primary-btn" onclick="openUserForm()">＋ Add user</button></div>
+          <section id="userFormPanel" class="panel hidden"><form id="userForm" class="form-grid"><div><label for="newUserName">Full name *</label><input id="newUserName" required></div><div><label for="newUserRole">Role</label><select id="newUserRole"><option>Hospital Staff</option><option>Sanitation Staff</option><option>Supervisor</option></select></div><div class="full-width form-actions"><button class="primary-btn" type="submit">Save user</button><button type="button" class="outline-btn" onclick="closeUserForm()">Cancel</button></div></form></section>
+          <section class="panel"><div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Last active</th></tr></thead><tbody id="userTable"></tbody></table></div></section>
+        </div>
+
+        <div id="page-audit" class="page hidden supervisor-only-page">
+          <div class="page-heading"><div><span class="eyebrow">Traceability</span><h1>Audit Log</h1><p class="muted">A chronological record of important actions in the demo.</p></div><button class="outline-btn" onclick="clearAudit()">Clear demo log</button></div>
+          <section class="panel"><div class="table-wrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Module</th><th>Reference</th></tr></thead><tbody id="auditTable"></tbody></table></div></section>
+        </div>
+
+        <div id="page-settings" class="page hidden">
+          <div class="page-heading"><div><span class="eyebrow">Workspace preferences</span><h1>Settings</h1><p class="muted">Configure the local demo experience.</p></div></div>
+          <div class="settings-grid">
+            <section class="panel"><div class="panel-heading"><h2>Appearance</h2></div><div class="setting-row"><div><strong>Dark mode</strong><p class="muted">Switch the dashboard theme.</p></div><label class="switch"><input id="darkModeToggle" type="checkbox"><span></span></label></div><div class="setting-row"><div><strong>Compact tables</strong><p class="muted">Reduce row spacing for dense registers.</p></div><label class="switch"><input id="compactToggle" type="checkbox"><span></span></label></div></section>
+            <section class="panel"><div class="panel-heading"><h2>Data</h2></div><div class="setting-row"><div><strong>Local storage</strong><p class="muted">Your demo records stay in this browser.</p></div><span class="badge success">Enabled</span></div><button class="outline-btn danger-outline" onclick="resetDemoData()">Reset demo data</button></section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <div id="searchModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><div><span class="eyebrow">Quick navigation</span><h2>Search BioTrack</h2></div><button class="icon-btn" onclick="closeSearch()">×</button></div><input id="globalSearch" class="global-search" placeholder="Search pages, bins, requests…"><div id="searchResults" class="search-results"></div></div></div>
+  <div id="notificationPanel" class="notification-panel hidden"><div class="panel-heading"><div><h3>Notifications</h3><p class="muted">Live workflow alerts</p></div><button class="text-btn" onclick="markNotificationsRead()">Mark read</button></div><div id="notificationList"></div></div>
+  <div id="toast" class="toast"></div>
+  <script src="/static/script.js?v=sqlite-login-2"></script>
+</body>
+</html>
