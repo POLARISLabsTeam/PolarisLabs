@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="panel form-panel"><p class="form-intro">{{ intro }}</p><form method="post" class="stack-form">{% csrf_token %}{{ form.as_p }}<div class="form-actions"><button class="button primary" type="submit">{{ submit }}</button><a class="button" href="{% url 'home' %}">Back to overview</a></div></form></section>{% endblock %}
